@@ -5,6 +5,7 @@ import type { Alias } from '../../labs/types'
 import type { StoredDoc } from '../../core/import/duplicates'
 import { ImportWizard } from '../../core/import/ImportWizard'
 import { labAdapter } from '../import/labAdapter'
+import { StructuredJsonImport } from '../import/StructuredJsonImport'
 import { useBase, useProfileData } from '../profileContext'
 import { useSession, useStore } from '../sessionContext'
 
@@ -15,6 +16,7 @@ export function ImportReports() {
   const base = useBase()
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  const [local, setLocal] = useState(false)
   const [aliases, setAliases] = useState<Alias[]>([])
   const [initial, setInitial] = useState<StoredDoc[] | null>(null)
 
@@ -58,7 +60,13 @@ export function ImportReports() {
   )
 
   if (initial === null) return <div className="skeleton loading-card" />
+  if (local) return <>
+    <PageHeader title="Local JSON import" back={{ to: `${base}/reports`, label: 'Reports' }} />
+    <StructuredJsonImport aliases={aliases} onFinish={() => navigate(`${base}/reports`)} />
+  </>
   return (
+    <>
+    {mode === 'unlocked' && initial.length === 0 && <button className="button" onClick={() => setLocal(true)}>Import structured JSON</button>}
     <ImportWizard
       adapter={adapter}
       store={store}
@@ -69,5 +77,6 @@ export function ImportReports() {
       onFinish={() => navigate(`${base}/reports`)}
       header={(title) => <PageHeader title={title} subtitle="The AI copies what's printed; you check every row before anything is saved." back={{ to: `${base}/reports`, label: 'Reports' }} />}
     />
+    </>
   )
 }
